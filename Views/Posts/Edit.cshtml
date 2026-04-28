@@ -1,0 +1,49 @@
+@model BlogApp.Models.Post
+
+@{
+  ViewData["Title"] = "Edit Post";
+}
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <h1 class="mb-4">Edit Post</h1>
+      <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="CreatedAt" />
+        <input type="hidden" asp-for="UserId" />
+        <div class="mb-4">
+          <label asp-for="Title" class="form-label">Title</label>
+          <input asp-for="Title" class="form-control" />
+        </div>
+        <div class="mb-4">
+          <label asp-for="Content" class="form-label">Content</label>
+          <textarea asp-for="Content" class="form-control" rows="10"></textarea>
+        </div>
+        @if (Model.Images != null && Model.Images.Any())
+        {
+          <div class="mb-4">
+            <label class="form-label">Current Images</label>
+            <div class="d-flex flex-wrap gap-2">
+              @foreach (var image in Model.Images)
+              {
+                <img src="@image.ImageUrl"
+                     style="height: 100px; border-radius: 6px; border: 0.5px solid var(--border); object-fit: cover;" />
+              }
+            </div>
+          </div>
+        }
+        <div class="mb-4">
+          <label class="form-label">Add More Images</label>
+          <input type="file" name="imageFiles" class="form-control" accept="image/*" multiple />
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Hold Ctrl (or Cmd on Mac) to select
+            multiple images.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn-warm-solid">Save Changes</button>
+            <a asp-action="Index" class="btn-muted">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,139 @@
+@{
+  ViewData["Title"] = "Admin Dashboard";
+  var recentPosts = ViewBag.RecentPosts as List<BlogApp.Models.Post>;
+  var recentComments = ViewBag.RecentComments as List<BlogApp.Models.Comment>;
+  var allUsers = ViewBag.AllUsers as List<BlogApp.Models.AppUser>;
+}
+
+<div class="container mt-5">
+  <h1 class="mb-5">Admin Dashboard</h1>
+
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-number">@ViewBag.TotalPosts</div>
+        <div class="stat-label">Posts</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-number">@ViewBag.TotalComments</div>
+        <div class="stat-label">Comments</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-number">@ViewBag.TotalUsers</div>
+        <div class="stat-label">Users</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-number">@ViewBag.TotalLikes</div>
+        <div class="stat-label">Likes</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-5">
+    <div class="col-md-6">
+      <div class="admin-section-title">Recent posts</div>
+      <div style="background: #fff; border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (recentPosts != null)
+            {
+              @foreach (var post in recentPosts)
+              {
+                <tr>
+                  <td>
+                    <a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id"
+                       style="color: var(--accent); text-decoration: none;">@post.Title</a>
+                  </td>
+                  <td>@post.Author</td>
+                  <td>@post.CreatedAt.ToString("MMM dd")</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="admin-section-title">Recent comments</div>
+      <div style="background: #fff; border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Comment</th>
+              <th>Author</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (recentComments != null)
+            {
+              @foreach (var comment in recentComments)
+              {
+                <tr>
+                  <td>@(comment.Content.Length > 40 ? comment.Content.Substring(0, 40) + "..." : comment.Content)</td>
+                  <td>@comment.Author</td>
+                  <td>@comment.CreatedAt.ToString("MMM dd")</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-5">
+    <div class="admin-section-title">All users</div>
+    <div style="background: #fff; border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (allUsers != null)
+          {
+            @foreach (var user in allUsers)
+            {
+              <tr>
+                <td>@user.DisplayName</td>
+                <td>@user.Email</td>
+                <td>
+                  @if (user.Email != User.Identity!.Name)
+                  {
+                    <form asp-action="DeleteUser" method="post" style="display:inline;">
+                      @Html.AntiForgeryToken()
+                      <input type="hidden" name="userId" value="@user.Id" />
+                      <button type="submit" class="comment-action-btn" style="color: #993c1d;">Remove</button>
+                    </form>
+                  }
+                  else
+                  {
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">You</span>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

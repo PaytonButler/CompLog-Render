@@ -1,0 +1,103 @@
+@model BlogApp.Models.ProfileViewModel
+
+@{
+  ViewData["Title"] = Model.User.DisplayName;
+  var initial = Model.User.DisplayName.Length > 0 ? Model.User.DisplayName[0].ToString().ToUpper() : "?";
+}
+
+<div class="profile-header">
+  <div class="container">
+    <div class="d-flex align-items-center gap-4 mb-3">
+      <div class="profile-avatar">@initial</div>
+      <div>
+        <div class="profile-name">@Model.User.DisplayName</div>
+        @if (!string.IsNullOrWhiteSpace(Model.User.Bio))
+        {
+          <p class="profile-bio">@Model.User.Bio</p>
+        }
+        else if (Model.IsOwnProfile)
+        {
+          <p style="font-family: 'Inter', sans-serif; font-size: 0.8rem; color: var(--text-muted);">
+            No bio yet. <a asp-action="Edit" style="color: var(--accent);">Add one</a>
+          </p>
+        }
+        <div class="d-flex gap-3 mt-2">
+          <div class="profile-stat"><span>@Model.Posts.Count</span> posts</div>
+          <div class="profile-stat"><span>@Model.Comments.Count</span> comments</div>
+        </div>
+      </div>
+    </div>
+    @if (Model.IsOwnProfile)
+    {
+      <a asp-action="Edit" class="btn-muted" style="font-size: 0.8rem;">Edit profile</a>
+    }
+  </div>
+</div>
+
+<div class="container mt-5">
+  <div class="row g-4">
+    <div class="col-md-8">
+      <div class="profile-section-title">Posts by @Model.User.DisplayName</div>
+      @if (Model.Posts.Any())
+      {
+        <div class="row g-4">
+          @foreach (var post in Model.Posts)
+          {
+            <div class="col-12">
+              <div class="post-card flex-row" style="flex-direction: row !important; height: auto;">
+                @if (post.Images != null && post.Images.Any())
+                {
+                  <img src="@post.Images.First().ImageUrl" alt="@post.Title"
+                       style="width: 160px; height: 120px; object-fit: cover; flex-shrink: 0; border-radius: 8px 0 0 8px;" />
+                }
+                else
+                {
+                  <div
+                    style="width: 160px; height: 120px; background: var(--cream-dark); flex-shrink: 0; border-radius: 8px 0 0 8px;">
+                  </div>
+                }
+                <div class="card-body-inner" style="padding: 1rem;">
+                  <div class="card-title">@post.Title</div>
+                  <div class="card-meta">@post.CreatedAt.ToString("MMM dd, yyyy")</div>
+                  <div class="card-excerpt" style="font-size: 0.8rem;">
+                    @(post.Content.Length > 100 ? post.Content.Substring(0, 100) + "..." : post.Content)
+                  </div>
+                  <div class="card-actions">
+                    <a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id" class="btn-warm"
+                       style="font-size: 0.75rem;">Read more</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+      else
+      {
+        <p style="font-family: 'Inter', sans-serif; font-size: 0.875rem; color: var(--text-muted);">No posts yet.</p>
+      }
+    </div>
+
+    <div class="col-md-4">
+      <div class="profile-section-title">Recent comments</div>
+      @if (Model.Comments.Any())
+      {
+        @foreach (var comment in Model.Comments)
+        {
+          <div class="comment-card">
+            <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 6px;">
+              @(comment.Content.Length > 120 ? comment.Content.Substring(0, 120) + "..." : comment.Content)
+            </div>
+            <div style="font-family: 'Inter', sans-serif; font-size: 0.72rem; color: var(--text-muted);">
+              @comment.CreatedAt.ToString("MMM dd, yyyy")
+            </div>
+          </div>
+        }
+      }
+      else
+      {
+        <p style="font-family: 'Inter', sans-serif; font-size: 0.875rem; color: var(--text-muted);">No comments yet.</p>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  blogapp:
+    build: .
+    ports:
+      - "5050:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=BlogAppDb;User Id=sa;Password=BlogApp_Password123;TrustServerCertificate=True;
+      - AzureStorage__ConnectionString=${AZURE_STORAGE_CONNECTION_STRING}
+      - AzureStorage__ContainerName=blog-images
+    depends_on:
+      - sqlserver
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=BlogApp_Password123
+      - MSSQL_PID=Express
+    ports:
+      - "1434:1433"
+    volumes:
+      - sqldata:/var/lib/mssql/data
+
+volumes:
+  sqldata:

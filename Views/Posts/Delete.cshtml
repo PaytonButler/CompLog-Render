@@ -1,0 +1,22 @@
+@model BlogApp.Models.Post
+
+@{
+  ViewData["Title"] = "Delete Post";
+}
+
+<h1>Delete Post</h1>
+<p>Are you sure you want to delete <strong>@Model.Title</strong>?</p>
+
+<form asp-action="Delete" method="post">
+  <button type="submit" class="btn btn-danger">Yes, Delete</button>
+  <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+```
+
+---
+
+**Step 10: Run it**
+
+Save everything and run:
+```
+dotnet run

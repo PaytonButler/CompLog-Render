@@ -1,0 +1,183 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<BlogApp.Models.AppUser> UserManager
+@model BlogApp.Models.Post
+
+@{
+  ViewData["Title"] = Model.Title;
+  var currentUser = await UserManager.GetUserAsync(User);
+  var isAdmin = User.IsInRole("Admin");
+  var postAuthorId = Model.UserId;
+}
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+
+      @if (Model.Images != null && Model.Images.Any())
+      {
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          @foreach (var image in Model.Images)
+          {
+            <img src="@image.ImageUrl" alt="@Model.Title"
+                 style="width: 100%; max-height: 420px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;" />
+          }
+        </div>
+      }
+
+      <h1 class="mb-2">@Model.Title</h1>
+      <p style="font-family: 'Inter', sans-serif; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        By <a asp-controller="Profile" asp-action="Index" asp-route-username="@Model.Author"
+              style="color: var(--accent); text-decoration: none;">@Model.Author</a>
+        &middot; @Model.CreatedAt.ToString("MMM dd, yyyy")
+      </p>
+      <hr style="border-color: var(--border); margin-bottom: 1.5rem;" />
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--text-secondary);">@Model.Content</p>
+
+      <div class="d-flex gap-2 mt-4 align-items-center">
+        <a asp-action="Index" class="btn-muted">Back to posts</a>
+        @if (currentUser != null && (Model.UserId == currentUser.Id || isAdmin))
+        {
+          <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-warm">Edit</a>
+          <a asp-action="Delete" asp-route-id="@Model.Id" class="btn-danger-soft">Delete</a>
+        }
+        @{
+          var likeCount = Model.Likes?.Count ?? 0;
+          var userLiked = currentUser != null && (Model.Likes?.Any(l => l.UserId == currentUser.Id) ?? false);
+        }
+        @if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+          <form asp-action="Like" asp-route-id="@Model.Id" method="post" style="display:inline;">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="like-btn @(userLiked ? "liked" : "")">
+              @(userLiked ? "♥" : "♡") <span class="like-count">@likeCount</span>
+            </button>
+          </form>
+        }
+        else
+        {
+          <span class="like-btn">♡ <span class="like-count">@likeCount</span></span>
+        }
+      </div>
+
+      <div class="comment-section">
+        <h3>@Model.Comments.Count() comment@(Model.Comments.Count() == 1 ? "" : "s")</h3>
+
+        @foreach (var comment in Model.Comments)
+        {
+          <div class="comment">
+            <div class="comment-meta">
+              <span class="comment-author">@comment.Author</span>
+              @if (comment.UserId == postAuthorId)
+              {
+                <span class="author-badge">Author</span>
+              }
+              <span>@comment.CreatedAt.ToString("MMM dd, yyyy")</span>
+            </div>
+            <div class="comment-content">@comment.Content</div>
+            @if (!string.IsNullOrEmpty(comment.ImageUrl))
+            {
+              <img src="@comment.ImageUrl" class="comment-image" alt="Comment image" />
+            }
+            <div class="comment-actions">
+              @if (User.Identity != null && User.Identity.IsAuthenticated)
+              {
+                <button class="comment-action-btn" onclick="toggleReply('reply-@comment.Id')">Reply</button>
+              }
+              @if (currentUser != null && (comment.UserId == currentUser.Id || isAdmin))
+              {
+                <form asp-controller="Comments" asp-action="Delete" method="post" style="display:inline;">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="id" value="@comment.Id" />
+                  <button type="submit" class="comment-action-btn" style="color: #993c1d;">Delete</button>
+                </form>
+              }
+            </div>
+
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+              <div class="reply-form" id="reply-@comment.Id">
+                <form asp-controller="Comments" asp-action="Create" method="post" enctype="multipart/form-data">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="PostId" value="@Model.Id" />
+                  <input type="hidden" name="ParentCommentId" value="@comment.Id" />
+                  <div class="mb-2">
+                    <textarea name="Content" class="form-control" rows="2" placeholder="Write a reply..."></textarea>
+                  </div>
+                  <div class="mb-2">
+                    <input type="file" name="ImageFile" class="form-control" accept="image/*" />
+                  </div>
+                  <button type="submit" class="btn-warm-solid" style="font-size: 0.8rem;">Post Reply</button>
+                </form>
+              </div>
+            }
+
+            @if (comment.Replies != null && comment.Replies.Any())
+            {
+              @foreach (var reply in comment.Replies.OrderBy(r => r.CreatedAt))
+              {
+                <div class="reply">
+                  <div class="comment-meta">
+                    <span class="comment-author">@reply.Author</span>
+                    @if (reply.UserId == postAuthorId)
+                    {
+                      <span class="author-badge">Author</span>
+                    }
+                    <span>@reply.CreatedAt.ToString("MMM dd, yyyy")</span>
+                  </div>
+                  <div class="comment-content">@reply.Content</div>
+                  @if (!string.IsNullOrEmpty(reply.ImageUrl))
+                  {
+                    <img src="@reply.ImageUrl" class="comment-image" alt="Reply image" />
+                  }
+                  @if (currentUser != null && (reply.UserId == currentUser.Id || isAdmin))
+                  {
+                    <div class="comment-actions">
+                      <form asp-controller="Comments" asp-action="Delete" method="post" style="display:inline;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@reply.Id" />
+                        <button type="submit" class="comment-action-btn" style="color: #993c1d;">Delete</button>
+                      </form>
+                    </div>
+                  }
+                </div>
+              }
+            }
+          </div>
+        }
+
+        @if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+          <div class="comment-form">
+            <h4>Leave a comment</h4>
+            <form asp-controller="Comments" asp-action="Create" method="post" enctype="multipart/form-data">
+              @Html.AntiForgeryToken()
+              <input type="hidden" name="PostId" value="@Model.Id" />
+              <div class="mb-3">
+                <textarea name="Content" class="form-control" rows="4" placeholder="Share your thoughts..."></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Attach an image (optional)</label>
+                <input type="file" name="ImageFile" class="form-control" accept="image/*" />
+              </div>
+              <button type="submit" class="btn-warm-solid">Post Comment</button>
+            </form>
+          </div>
+        }
+        else
+        {
+          <p style="font-family: 'Inter', sans-serif; font-size: 0.85rem; color: var(--text-muted); margin-top: 1.5rem;">
+            <a asp-controller="Account" asp-action="Login" style="color: var(--accent);">Log in</a> to leave a comment.
+          </p>
+        }
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleReply(id) {
+    const form = document.getElementById(id);
+    form.classList.toggle('open');
+  }
+</script>

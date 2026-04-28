@@ -1,0 +1,32 @@
+@model BlogApp.Models.RegisterViewModel
+
+@{
+  ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <h1 class="mb-4">Register</h1>
+    <form asp-action="Register" method="post">
+      <div asp-validation-summary="All" class="text-danger mb-3"></div>
+      <div class="mb-3">
+        <label asp-for="DisplayName" class="form-label"></label>
+        <input asp-for="DisplayName" class="form-control" placeholder="This will be your public username" />
+      </div>
+      <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+      </div>
+      <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" />
+      </div>
+      <div class="mb-3">
+        <label asp-for="ConfirmPassword" class="form-label"></label>
+        <input asp-for="ConfirmPassword" class="form-control" />
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Create Account</button>
+    </form>
+    <p class="mt-3 text-center">Already have an account? <a asp-action="Login">Log in</a></p>
+  </div>
+</div>

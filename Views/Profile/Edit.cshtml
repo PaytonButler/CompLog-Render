@@ -1,0 +1,29 @@
+@model BlogApp.Models.AppUser
+
+@{
+  ViewData["Title"] = "Edit Profile";
+}
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <h1 class="mb-4">Edit Profile</h1>
+      <form asp-action="Edit" method="post">
+        <div class="mb-4">
+          <label class="form-label">Username</label>
+          <input class="form-control" value="@Model.DisplayName" disabled />
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Username cannot be changed.</p>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Bio</label>
+          <textarea name="bio" class="form-control" rows="4"
+                    placeholder="Tell people a little about yourself...">@Model.Bio</textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn-warm-solid">Save</button>
+          <a asp-action="Index" asp-route-username="@Model.DisplayName" class="btn-muted">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

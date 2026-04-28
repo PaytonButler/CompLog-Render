@@ -1,0 +1,159 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<BlogApp.Models.AppUser> UserManager
+@model IEnumerable<BlogApp.Models.Post>
+
+@{
+  ViewData["Title"] = "Blog";
+  var currentUser = await UserManager.GetUserAsync(User);
+  var isAdmin = User.IsInRole("Admin");
+  var featured = ViewBag.FeaturedPost as BlogApp.Models.Post;
+  var remaining = ViewBag.RemainingPosts as List<BlogApp.Models.Post>;
+  var search = ViewBag.Search as string;
+  int currentPage = ViewBag.CurrentPage;
+  int totalPages = ViewBag.TotalPages;
+}
+
+<div class="container mt-4">
+  <form asp-action="Index" method="get" class="mb-4">
+    <div class="d-flex gap-2">
+      <input type="text" name="search" value="@search" class="form-control"
+             placeholder="Search posts by title, content, or author..." />
+      <button type="submit" class="btn-warm-solid" style="white-space: nowrap;">Search</button>
+      @if (!string.IsNullOrWhiteSpace(search))
+      {
+        <a asp-action="Index" class="btn-muted" style="white-space: nowrap;">Clear</a>
+      }
+    </div>
+  </form>
+</div>
+
+@if (featured != null)
+{
+  <div class="hero-section">
+    <div class="container">
+      <div class="hero-label">Featured post</div>
+
+      @if (featured.Images != null && featured.Images.Any())
+      {
+        <img src="@featured.Images.First().ImageUrl" alt="@featured.Title"
+             style="width:100%; max-height: 340px; object-fit: cover; border-radius: 8px; margin-bottom: 1.25rem;" />
+      }
+
+      <h2 class="hero-title">@featured.Title</h2>
+      <div class="hero-meta">
+        By <a asp-controller="Profile" asp-action="Index" asp-route-username="@featured.Author"
+              style="color: var(--accent); text-decoration: none;">@featured.Author</a>
+        &middot; @featured.CreatedAt.ToString("MMM dd, yyyy")
+      </div>
+      <p class="hero-excerpt">
+        @(featured.Content.Length > 200 ? featured.Content.Substring(0, 200) + "..." : featured.Content)
+      </p>
+      <div class="d-flex gap-2 align-items-center">
+        <a asp-action="Details" asp-route-id="@featured.Id" class="btn-warm">Read more</a>
+        @if (currentUser != null && (featured.UserId == currentUser.Id || isAdmin))
+        {
+          <a asp-action="Edit" asp-route-id="@featured.Id" class="btn-muted">Edit</a>
+          <a asp-action="Delete" asp-route-id="@featured.Id" class="btn-danger-soft">Delete</a>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<div class="container mt-5">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div class="feed-label">
+      @if (!string.IsNullOrWhiteSpace(search))
+      {
+        <span>Results for "@search"</span>
+      }
+      else
+      {
+        <span>All posts</span>
+      }
+    </div>
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+      <a asp-action="Create" class="btn-warm-solid">+ New post</a>
+    }
+  </div>
+
+  @if (remaining != null && remaining.Any())
+  {
+    <div class="row g-4">
+      @foreach (var post in remaining)
+      {
+        <div class="col-md-6">
+          <div class="post-card">
+            @if (post.Images != null && post.Images.Any())
+            {
+              <img src="@post.Images.First().ImageUrl" alt="@post.Title" class="card-image" />
+            }
+            else
+            {
+              <div style="width:100%; height:180px; background: var(--cream-dark); flex-shrink:0;"></div>
+            }
+            <div class="card-body-inner">
+              <div class="card-title">@post.Title</div>
+              <div class="card-meta">
+                By <a asp-controller="Profile" asp-action="Index" asp-route-username="@post.Author"
+                      style="color: var(--accent); text-decoration: none;">@post.Author</a>
+                &middot; @post.CreatedAt.ToString("MMM dd, yyyy")
+              </div>
+              <div class="card-excerpt">
+                @(post.Content.Length > 120 ? post.Content.Substring(0, 120) + "..." : post.Content)
+              </div>
+              <div class="card-actions d-flex gap-2">
+                <a asp-action="Details" asp-route-id="@post.Id" class="btn-warm">Read more</a>
+                @if (currentUser != null && (post.UserId == currentUser.Id || isAdmin))
+                {
+                  <a asp-action="Edit" asp-route-id="@post.Id" class="btn-muted">Edit</a>
+                  <a asp-action="Delete" asp-route-id="@post.Id" class="btn-danger-soft">Delete</a>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (totalPages > 1)
+    {
+      <div class="d-flex justify-content-center align-items-center gap-2 mt-5">
+        @if (currentPage > 1)
+        {
+          <a asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-search="@search" class="btn-muted">Previous</a>
+        }
+        @for (int i = 1; i <= totalPages; i++)
+        {
+          if (i == currentPage)
+          {
+            <span
+            style="font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500; color: var(--accent); padding: 5px 12px; border: 0.5px solid var(--accent-light); border-radius: 4px; background: #f0ebe2;">@i</span>
+          }
+          else
+          {
+            <a asp-action="Index" asp-route-page="@i" asp-route-search="@search" class="btn-muted">@i</a>
+          }
+        }
+        @if (currentPage < totalPages)
+        {
+          <a asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-search="@search" class="btn-muted">Next</a>
+        }
+      </div>
+    }
+  }
+  else
+  {
+    <p style="font-family: 'Inter', sans-serif; color: var(--text-muted); font-size: 0.9rem;">
+      @if (!string.IsNullOrWhiteSpace(search))
+      {
+        <span>No posts found for "@search".</span>
+      }
+      else
+      {
+        <span>No posts yet. Be the first to write something.</span>
+      }
+    </p>
+  }
+</div>
