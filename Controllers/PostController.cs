@@ -12,13 +12,13 @@ namespace BlogApp.Controllers
   {
     private readonly AppDbContext _context;
     private readonly UserManager<AppUser> _userManager;
-    private readonly BlobService _blobService;
+    private readonly CloudinaryService _CloudinaryService;
 
-    public PostsController(AppDbContext context, UserManager<AppUser> userManager, BlobService blobService)
+    public PostsController(AppDbContext context, UserManager<AppUser> userManager, CloudinaryService CloudinaryService)
     {
       _context = context;
       _userManager = userManager;
-      _blobService = blobService;
+      _CloudinaryService = CloudinaryService;
     }
 
     public async Task<IActionResult> Index(string? search, int page = 1)
@@ -96,7 +96,7 @@ namespace BlogApp.Controllers
           {
             if (file.Length > 0)
             {
-              var url = await _blobService.UploadAsync(file);
+              var url = await _CloudinaryService.UploadAsync(file);
               _context.PostImages.Add(new PostImage { ImageUrl = url, PostId = post.Id });
             }
           }
@@ -152,7 +152,7 @@ namespace BlogApp.Controllers
         {
           if (file.Length > 0)
           {
-            var url = await _blobService.UploadAsync(file);
+            var url = await _CloudinaryService.UploadAsync(file);
             _context.PostImages.Add(new PostImage { ImageUrl = url, PostId = existing.Id });
           }
         }
@@ -196,7 +196,7 @@ namespace BlogApp.Controllers
         return Forbid();
 
       foreach (var image in post.Images)
-        await _blobService.DeleteAsync(image.ImageUrl);
+        await _CloudinaryService.DeleteAsync(image.ImageUrl);
 
       _context.Posts.Remove(post);
       await _context.SaveChangesAsync();

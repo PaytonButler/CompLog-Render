@@ -11,13 +11,13 @@ namespace BlogApp.Controllers
   {
     private readonly AppDbContext _context;
     private readonly UserManager<AppUser> _userManager;
-    private readonly BlobService _blobService;
+    private readonly CloudinaryService _cloudinaryService;
 
-    public CommentsController(AppDbContext context, UserManager<AppUser> userManager, BlobService blobService)
+    public CommentsController(AppDbContext context, UserManager<AppUser> userManager, CloudinaryService CloudinaryService)
     {
       _context = context;
       _userManager = userManager;
-      _blobService = blobService;
+      _cloudinaryService = CloudinaryService;
     }
 
     [Authorize]
@@ -42,7 +42,7 @@ namespace BlogApp.Controllers
       };
 
       if (model.ImageFile != null && model.ImageFile.Length > 0)
-        comment.ImageUrl = await _blobService.UploadAsync(model.ImageFile);
+        comment.ImageUrl = await _cloudinaryService.UploadAsync(model.ImageFile);
 
       ModelState.Remove("Author");
       ModelState.Remove("UserId");
@@ -72,12 +72,12 @@ namespace BlogApp.Controllers
         return Forbid();
 
       if (!string.IsNullOrEmpty(comment.ImageUrl))
-        await _blobService.DeleteAsync(comment.ImageUrl);
+        await _cloudinaryService.DeleteAsync(comment.ImageUrl);
 
       foreach (var reply in comment.Replies)
       {
         if (!string.IsNullOrEmpty(reply.ImageUrl))
-          await _blobService.DeleteAsync(reply.ImageUrl);
+          await _cloudinaryService.DeleteAsync(reply.ImageUrl);
       }
 
       _context.Comments.Remove(comment);

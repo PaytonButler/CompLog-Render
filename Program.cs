@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddSingleton<BlobService>();
+builder.Services.AddSingleton<CloudinaryService>();
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 {
