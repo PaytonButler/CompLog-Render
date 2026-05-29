@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] — CompLog</title>
+    <title>@ViewData["Title"] CompLog</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -41,8 +41,8 @@
                     User.Identity.Name;
                         <li class="nav-item">
                             <a asp-controller="Profile" asp-action="Index"
-                                   asp-route-username="@(User.Claims.FirstOrDefault(c => c.Type == "DisplayName")?.Value ?? User.Identity!.Name)"
-                                   class="nav-user">
+                               asp-route-username="@(User.Claims.FirstOrDefault(c => c.Type == "DisplayName")?.Value ?? User.Identity!.Name)"
+                               class="nav-user">
                                 @(User.Claims.FirstOrDefault(c => c.Type == "DisplayName")?.Value ?? User.Identity!.Name)
                             </a>
                         </li>
